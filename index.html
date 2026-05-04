@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Método Fluxo Inteligente — Fran Ortega</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Nunito:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --terracota:  #C8603A;
+      --terracota-d:#A84C2C;
+      --creme:      #F9F3E8;
+      --ambar:      #D4A44C;
+      --ambar-d:    #B88A38;
+      --areia:      #E8D5B7;
+      --cacau:      #4A2C2A;
+      --cacau-l:    #7A4A42;
+      --branco:     #FFFFFF;
+      --cinza-suave:#F4EDE0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--creme);
+      color: var(--cacau);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ─── UTILITÁRIOS ─────────────────────────────────────── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
+    .container--narrow { max-width: 780px; margin: 0 auto; padding: 0 32px; }
+
+    em { font-style: italic; }
+
+    .flow-svg {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.12;
+    }
+
+    /* ─── NAVBAR ─────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(249,243,232,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(200,96,58,0.1);
+    }
+
+    .nav-logo {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-logo img {
+      height: 36px;
+      width: auto;
+    }
+
+    .nav-logo-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--cacau);
+      line-height: 1;
+    }
+
+    .nav-logo-text span { color: var(--terracota); }
+
+    .nav-cta {
+      padding: 10px 24px;
+      background: var(--terracota);
+      color: white;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: background 0.2s;
+    }
+
+    .nav-cta:hover { background: var(--terracota-d); }
+
+    /* ─── HERO ────────────────────────────────────────────── */
+    .hero {
+      min-height: 80vh;
+      max-height: 860px;
+      background: var(--cacau);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding-top: 80px;
+    }
+
+    .hero-flow {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.08;
+    }
+
+    .hero-content {
+      padding: 52px 52px 52px 72px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--ambar);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: var(--ambar);
+    }
+
+    .hero-headline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(34px, 4vw, 54px);
+      font-weight: 300;
+      color: var(--creme);
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+
+    .hero-headline em { color: var(--ambar); }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--areia);
+      opacity: 0.8;
+      margin-bottom: 12px;
+      font-weight: 400;
+      max-width: 480px;
+    }
+
+    .hero-sub strong { color: var(--creme); font-weight: 700; }
+
+    .hero-body {
+      font-size: 14px;
+      color: var(--areia);
+      opacity: 0.65;
+      max-width: 460px;
+      margin-bottom: 32px;
+    }
+
+    .btn-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 36px;
+      background: var(--terracota);
+      color: white;
+      border-radius: 100px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.25s;
+      letter-spacing: 0.03em;
+    }
+
+    .btn-hero:hover { background: var(--terracota-d); transform: translateY(-2px); }
+
+    .btn-hero-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 18px 28px;
+      color: var(--areia);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+
+    .btn-hero-ghost:hover { opacity: 1; }
+
+    .hero-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* FOTO HERO */
+    .hero-photo {
+      position: relative;
+      height: 100%;
+      min-height: 480px;
+      overflow: hidden;
+    }
+
+    .photo-placeholder {
+      width: 100%;
+      height: 100%;
+      min-height: 600px;
+      background: linear-gradient(160deg, #6B3A2A 0%, #3A1E1C 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .photo-placeholder-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(212,164,76,0.2);
+      border: 2px dashed rgba(212,164,76,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .photo-placeholder-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--ambar);
+      opacity: 0.8;
+    }
+
+    .photo-placeholder-desc {
+      font-size: 13px;
+      color: var(--areia);
+      opacity: 0.6;
+      max-width: 260px;
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    /* ─── SECÇÃO LEAD ──────────────────────────────────────── */
+    .section-lead {
+      padding: 100px 0;
+      background: var(--creme);
+    }
+
+    .lead-intro {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(26px, 3.5vw, 40px);
+      font-weight: 300;
+      color: var(--cacau);
+      line-height: 1.5;
+      margin-bottom: 40px;
+    }
+
+    .lead-intro em { color: var(--terracota); }
+
+    .lead-body {
+      font-size: 17px;
+      color: var(--cacau-l);
+      line-height: 1.9;
+      margin-bottom: 20px;
+    }
+
+    .lead-body strong { color: var(--cacau); }
+
+    .lead-callout {
+      border-left: 3px solid var(--ambar);
+      padding: 24px 32px;
+      background: rgba(212,164,76,0.08);
+      border-radius: 0 16px 16px 0;
+      margin: 40px 0;
+    }
+
+    .lead-callout p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(22px, 3vw, 30px);
+      font-style: italic;
+      color: var(--cacau);
+      font-weight: 400;
+    }
+
+    .lead-cta-link {
+      font-size: 15px;
+      color: var(--terracota);
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ─── SECÇÃO DOR ───────────────────────────────────────── */
+    .section-pain {
+      padding: 100px 0;
+      background: var(--cinza-suave);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pain-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      margin-top: 64px;
+    }
+
+    .pain-photo-wrap {
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    .pain-photo {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: linear-gradient(160deg, var(--areia) 0%, var(--ambar) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 40px;
+      text-align: center;
+      border-radius: 24px;
+    }
+
+    .section-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--terracota);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-eyebrow::before {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: var(--terracota);
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 400;
+      color: var(--cacau);
+      line-height: 1.15;
+      margin-bottom: 28px;
+    }
+
+    .section-title em { color: var(--terracota); }
+
+    .section-body {
+      font-size: 16px;
+      color: var(--cacau-l);
+      line-height: 1.85;
+      margin-bottom: 20px;
+    }
+
+    .section-body strong { color: var(--cacau); }
+
+    .pain-list {
+      list-style: none;
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pain-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      font-size: 15px;
+      color: var(--cacau-l);
+      line-height: 1.6;
+    }
+
+    .pain-list li::before {
+      content: '';
+      flex-shrink: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--terracota);
+      margin-top: 7px;
+    }
+
+    .pain-conclusion {
+      margin-top: 36px;
+      padding: 24px 28px;
+      background: var(--cacau);
+      border-radius: 16px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-style: italic;
+      color: var(--creme);
+      font-weight: 300;
+    }
+
+    .pain-conclusion em { color: var(--ambar); }
+
+    /* ─── DIAGNÓSTICO ─────────────────────────────────────── */
+    .section-diagnosis {
+      padding: 100px 0;
+      background: var(--creme);
+    }
+
+    /* ─── MECANISMO ───────────────────────────────────────── */
+    .section-mechanism {
+      padding: 100px 0;
+      background: var(--cacau);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mechanism-flow {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.06;
+    }
+
+    .section-mechanism .section-eyebrow { color: var(--ambar); }
+    .section-mechanism .section-eyebrow::before { background: var(--ambar); }
+    .section-mechanism .section-title { color: var(--creme); }
+    .section-mechanism .section-title em { color: var(--ambar); }
+    .section-mechanism .section-body { color: var(--areia); opacity: 0.8; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 64px;
+    }
+
+    .step-card {
+      padding: 48px 36px;
+      position: relative;
+    }
+
+    .step-card:first-child  { background: rgba(255,255,255,0.05); border-radius: 24px 0 0 24px; }
+    .step-card:nth-child(2) { background: rgba(255,255,255,0.08); }
+    .step-card:last-child   { background: rgba(255,255,255,0.05); border-radius: 0 24px 24px 0; }
+
+    .step-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 72px;
+      font-weight: 300;
+      color: var(--ambar);
+      opacity: 0.3;
+      line-height: 1;
+      margin-bottom: -16px;
+    }
+
+    .step-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--creme);
+      margin-bottom: 16px;
+    }
+
+    .step-body {
+      font-size: 14px;
+      color: var(--areia);
+      opacity: 0.75;
+      line-height: 1.8;
+    }
+
+    .mechanism-result {
+      margin-top: 64px;
+      text-align: center;
+      position: relative;
+    }
+
+    .mechanism-result p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--creme);
+      line-height: 1.3;
+    }
+
+    .mechanism-result em { color: var(--ambar); }
+
+    /* ─── PARA QUEM ───────────────────────────────────────── */
+    .section-forwho {
+      padding: 100px 0;
+      background: var(--cinza-suave);
+    }
+
+    .forwho-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      margin-top: 64px;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      font-size: 16px;
+      color: var(--cacau);
+      line-height: 1.6;
+    }
+
+    .check-icon {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(200,96,58,0.1);
+      border: 2px solid var(--terracota);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .check-icon svg { width: 12px; height: 12px; }
+
+    .forwho-close {
+      margin-top: 40px;
+      padding: 28px 32px;
+      background: var(--terracota);
+      border-radius: 20px;
+    }
+
+    .forwho-close p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-style: italic;
+      color: white;
+      font-weight: 300;
+    }
+
+    /* ─── ANTES E DEPOIS ──────────────────────────────────── */
+    .section-proof {
+      padding: 100px 0;
+      background: var(--creme);
+    }
+
+    .proof-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-top: 64px;
+    }
+
+    .proof-card {
+      padding: 48px 44px;
+    }
+
+    .proof-card-before {
+      background: var(--areia);
+      border-radius: 24px 0 0 24px;
+    }
+
+    .proof-card-after {
+      background: var(--cacau);
+      border-radius: 0 24px 24px 0;
+    }
+
+    .proof-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .proof-card-before .proof-label { color: var(--cacau-l); }
+    .proof-card-after  .proof-label { color: var(--ambar); }
+
+    .proof-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(20px, 2.5vw, 28px);
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.5;
+    }
+
+    .proof-card-before .proof-quote { color: var(--cacau); }
+    .proof-card-after  .proof-quote { color: var(--creme); }
+
+    .proof-card-after .proof-quote em { color: var(--ambar); }
+
+    .proof-diff {
+      text-align: center;
+      margin-top: 60px;
+    }
+
+    .proof-diff p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(24px, 3vw, 36px);
+      color: var(--cacau);
+      font-weight: 400;
+    }
+
+    .proof-diff em { color: var(--terracota); font-style: italic; }
+
+    /* ─── SOBRE FRAN ──────────────────────────────────────── */
+    .section-about {
+      padding: 100px 0;
+      background: var(--cinza-suave);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .about-photo {
+      width: 100%;
+      aspect-ratio: 4/5;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .about-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .about-photo-overlay {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 40%;
+      background: linear-gradient(to top, rgba(74,44,42,0.6), transparent);
+      border-radius: 0 0 24px 24px;
+    }
+
+    .about-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 42px;
+      font-weight: 400;
+      color: var(--cacau);
+      margin-bottom: 8px;
+    }
+
+    .about-name em { color: var(--terracota); }
+
+    .about-role {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--terracota);
+      margin-bottom: 28px;
+    }
+
+    /* ─── O QUE INCLUI / PLANOS ───────────────────────────── */
+    .section-plans {
+      padding: 100px 0;
+      background: var(--creme);
+    }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 64px;
+    }
+
+    .plan-card {
+      padding: 48px 36px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plan-card--1 { background: var(--cinza-suave); border-radius: 24px 0 0 24px; }
+    .plan-card--2 { background: var(--cacau); }
+    .plan-card--3 { background: var(--areia); border-radius: 0 24px 24px 0; }
+
+    .plan-badge {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 100px;
+      display: inline-block;
+      margin-bottom: 24px;
+      align-self: flex-start;
+    }
+
+    .plan-card--1 .plan-badge { background: rgba(200,96,58,0.1); color: var(--terracota); }
+    .plan-card--2 .plan-badge { background: var(--ambar); color: var(--cacau); }
+    .plan-card--3 .plan-badge { background: rgba(74,44,42,0.1); color: var(--cacau); }
+
+    .plan-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .plan-card--1 .plan-name { color: var(--cacau); }
+    .plan-card--2 .plan-name { color: var(--creme); }
+    .plan-card--3 .plan-name { color: var(--cacau); }
+
+    .plan-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 52px;
+      font-weight: 300;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .plan-card--1 .plan-price { color: var(--cacau); }
+    .plan-card--2 .plan-price { color: var(--ambar); }
+    .plan-card--3 .plan-price { color: var(--cacau); }
+
+    .plan-period {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      opacity: 0.5;
+      margin-bottom: 32px;
+    }
+
+    .plan-card--1 .plan-period { color: var(--cacau); }
+    .plan-card--2 .plan-period { color: var(--areia); }
+    .plan-card--3 .plan-period { color: var(--cacau); }
+
+    .plan-divider {
+      height: 1px;
+      margin-bottom: 28px;
+    }
+
+    .plan-card--1 .plan-divider { background: rgba(74,44,42,0.1); }
+    .plan-card--2 .plan-divider { background: rgba(255,255,255,0.12); }
+    .plan-card--3 .plan-divider { background: rgba(74,44,42,0.15); }
+
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      margin-bottom: 36px;
+    }
+
+    .plan-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .plan-card--1 .plan-features li { color: var(--cacau-l); }
+    .plan-card--2 .plan-features li { color: var(--areia); opacity: 0.9; }
+    .plan-card--3 .plan-features li { color: var(--cacau-l); }
+
+    .plan-features li::before {
+      content: '✓';
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .plan-card--1 .plan-features li::before { color: var(--terracota); }
+    .plan-card--2 .plan-features li::before { color: var(--ambar); }
+    .plan-card--3 .plan-features li::before { color: var(--terracota); }
+
+    .plan-btn {
+      display: block;
+      text-align: center;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      transition: all 0.2s;
+    }
+
+    .plan-card--1 .plan-btn { background: rgba(200,96,58,0.12); color: var(--terracota); }
+    .plan-card--1 .plan-btn:hover { background: var(--terracota); color: white; }
+    .plan-card--2 .plan-btn { background: var(--ambar); color: var(--cacau); }
+    .plan-card--2 .plan-btn:hover { background: var(--ambar-d); transform: translateY(-2px); }
+    .plan-card--3 .plan-btn { background: var(--cacau); color: var(--creme); }
+    .plan-card--3 .plan-btn:hover { background: var(--cacau-l); transform: translateY(-2px); }
+
+    .guarantee {
+      margin-top: 48px;
+      text-align: center;
+      padding: 28px 40px;
+      background: rgba(212,164,76,0.08);
+      border: 1px solid rgba(212,164,76,0.25);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .guarantee-icon { font-size: 40px; }
+
+    .guarantee-text strong {
+      display: block;
+      font-size: 16px;
+      color: var(--cacau);
+      margin-bottom: 4px;
+    }
+
+    .guarantee-text span {
+      font-size: 14px;
+      color: var(--cacau-l);
+    }
+
+    /* ─── OBJEÇÕES ────────────────────────────────────────── */
+    .section-faq {
+      padding: 100px 0;
+      background: var(--cinza-suave);
+    }
+
+    .faq-list {
+      margin-top: 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .faq-item {
+      background: white;
+      overflow: hidden;
+    }
+
+    .faq-item:first-child  { border-radius: 20px 20px 0 0; }
+    .faq-item:last-child   { border-radius: 0 0 20px 20px; }
+
+    .faq-q {
+      padding: 28px 32px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--cacau);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      user-select: none;
+    }
+
+    .faq-q:hover { color: var(--terracota); }
+
+    .faq-arrow { flex-shrink: 0; transition: transform 0.3s; font-size: 12px; }
+    .faq-item.open .faq-arrow { transform: rotate(180deg); }
+
+    .faq-a {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+      padding: 0 32px;
+    }
+
+    .faq-item.open .faq-a {
+      max-height: 300px;
+      padding-bottom: 28px;
+    }
+
+    .faq-a p {
+      font-size: 15px;
+      color: var(--cacau-l);
+      line-height: 1.8;
+    }
+
+    /* ─── URGÊNCIA ────────────────────────────────────────── */
+    .section-urgency {
+      padding: 100px 0;
+      background: var(--terracota);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .urgency-flow {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.1;
+    }
+
+    .urgency-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 300;
+      color: white;
+      line-height: 1.15;
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .urgency-body {
+      font-size: 17px;
+      color: rgba(255,255,255,0.8);
+      max-width: 600px;
+      margin: 0 auto 48px;
+      line-height: 1.8;
+      position: relative;
+    }
+
+    .btn-urgency {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 44px;
+      background: white;
+      color: var(--terracota);
+      border-radius: 100px;
+      font-size: 16px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: all 0.25s;
+      position: relative;
+    }
+
+    .btn-urgency:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+
+    /* ─── PS ──────────────────────────────────────────────── */
+    .section-ps {
+      padding: 80px 0;
+      background: var(--creme);
+      border-top: 1px solid var(--areia);
+    }
+
+    .ps-text {
+      font-size: 15px;
+      color: var(--cacau-l);
+      line-height: 1.85;
+      margin-bottom: 20px;
+    }
+
+    .ps-text strong { color: var(--cacau); font-weight: 700; }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    footer {
+      background: var(--cacau);
+      padding: 48px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .footer-logo img {
+      height: 32px;
+      width: auto;
+      opacity: 0.85;
+      filter: brightness(0) invert(1) sepia(1) saturate(2) hue-rotate(5deg);
+    }
+
+    .footer-logo-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--creme);
+      opacity: 0.7;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 32px;
+    }
+
+    .footer-links a {
+      font-size: 12px;
+      color: var(--areia);
+      opacity: 0.5;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: opacity 0.2s;
+    }
+
+    .footer-links a:hover { opacity: 1; }
+
+    .footer-copy {
+      font-size: 11px;
+      color: var(--areia);
+      opacity: 0.3;
+    }
+
+    /* ─── RESPONSIVE ──────────────────────────────────────── */
+    /* ─── SCROLL REVEAL ──────────────────────────────────── */
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1),
+                  transform 0.75s cubic-bezier(0.22,1,0.36,1);
+    }
+    [data-reveal].visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    [data-reveal][data-delay="1"] { transition-delay: 0.1s; }
+    [data-reveal][data-delay="2"] { transition-delay: 0.2s; }
+    [data-reveal][data-delay="3"] { transition-delay: 0.3s; }
+    [data-reveal][data-delay="4"] { transition-delay: 0.4s; }
+    [data-reveal][data-delay="5"] { transition-delay: 0.5s; }
+
+    /* ─── FLOW SVG DRAW ──────────────────────────────────── */
+    .flow-animate {
+      stroke-dasharray: 2200;
+      stroke-dashoffset: 2200;
+      transition: stroke-dashoffset 2.8s cubic-bezier(0.4,0,0.2,1);
+    }
+    .flow-animate.drawn { stroke-dashoffset: 0; }
+    .flow-animate-slow {
+      stroke-dasharray: 2200;
+      stroke-dashoffset: 2200;
+      transition: stroke-dashoffset 3.6s cubic-bezier(0.4,0,0.2,1) 0.4s;
+    }
+    .flow-animate-slow.drawn { stroke-dashoffset: 0; }
+
+    /* ─── HERO ENTRANCE ──────────────────────────────────── */
+    .hero-content > * {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: heroIn 0.9s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    .hero-content > *:nth-child(1) { animation-delay: 0.2s; }
+    .hero-content > *:nth-child(2) { animation-delay: 0.38s; }
+    .hero-content > *:nth-child(3) { animation-delay: 0.52s; }
+    .hero-content > *:nth-child(4) { animation-delay: 0.64s; }
+    .hero-content > *:nth-child(5) { animation-delay: 0.74s; }
+
+    @keyframes heroIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── PLAN CARD HOVER ────────────────────────────────── */
+    .plan-card {
+      transition: transform 0.3s cubic-bezier(0.22,1,0.36,1),
+                  box-shadow 0.3s ease;
+    }
+    .plan-card--2:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 32px 64px rgba(74,44,42,0.25);
+    }
+    .plan-card--1:hover, .plan-card--3:hover {
+      transform: translateY(-4px);
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-content { padding: 60px 32px; }
+      .hero-photo { min-height: 360px; }
+      .pain-grid, .forwho-grid, .about-grid { grid-template-columns: 1fr; }
+      .about-grid { gap: 40px; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .step-card:first-child { border-radius: 24px 24px 0 0; }
+      .step-card:last-child  { border-radius: 0 0 24px 24px; }
+      .proof-cards, .plans-grid { grid-template-columns: 1fr; }
+      .proof-card-before, .proof-card-after { border-radius: 24px; }
+      .plan-card--1, .plan-card--2, .plan-card--3 { border-radius: 24px; }
+      footer { flex-direction: column; text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════════════════════════════════════ -->
+<nav>
+  <a class="nav-logo" href="#">
+    <img src="../../../10-Marketing/img/logo.png" alt="Fran Ortega" />
+    <span class="nav-logo-text">Fran <span>Ortega</span></span>
+  </a>
+  <a class="nav-cta" href="#planos">Quero começar →</a>
+</nav>
+
+
+<!-- ══════════ HERO ═════════════════════════════════════════ -->
+<section class="hero">
+  <svg class="hero-flow" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+    <path d="M-100,500 C300,200 600,700 900,350 C1200,0 1350,500 1540,250" stroke="#D4A44C" stroke-width="2" fill="none"/>
+    <path d="M-100,620 C200,350 500,780 800,440 C1100,100 1300,600 1540,380" stroke="#C8603A" stroke-width="1.5" fill="none"/>
+  </svg>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Método Fluxo Inteligente</p>
+    <h1 class="hero-headline">
+      Você ganha bem…<br>mas o dinheiro<br>ainda assim <em>some?</em>
+    </h1>
+    <p class="hero-sub">
+      <strong>O problema não é o quanto você ganha.</strong><br>
+      É não ter um sistema que controle o que você já tem.
+    </p>
+    <p class="hero-body">
+      O Método Fluxo Inteligente foi criado para mulheres que ganham bem — mas que chegam ao fim do mês com a sensação de que alguma coisa não está certa.
+    </p>
+    <div class="hero-btns">
+      <a class="btn-hero" href="#planos">Quero o método →</a>
+      <a class="btn-hero-ghost" href="#mecanismo">Como funciona ↓</a>
+    </div>
+  </div>
+
+  <div class="hero-photo">
+    <img src="../../../10-Marketing/img/Foto03.png"
+         alt="Fran Ortega — Especialista em Finanças"
+         style="width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block;" />
+  </div>
+</section>
+
+
+<!-- ══════════ LEAD ══════════════════════════════════════════ -->
+<section class="section-lead">
+  <div class="container--narrow">
+    <p class="lead-intro">
+      Existe um momento que<br>muitas mulheres <em>conhecem bem.</em>
+    </p>
+
+    <p class="lead-body">
+      É o final do mês. Ou o dia em que a fatura do cartão chega.
+    </p>
+    <p class="lead-body">
+      Você olha para os números. Soma. Soma de novo.
+    </p>
+    <p class="lead-body">
+      E não fecha.
+    </p>
+    <p class="lead-body">
+      Não porque você ganha pouco. Mas porque o dinheiro simplesmente… some.
+    </p>
+    <p class="lead-body">
+      E o mais perturbador não é isso. É o pensamento que vem a seguir:
+    </p>
+
+    <div class="lead-callout">
+      <p>"Como eu ganho o que ganho e ainda assim sinto essa pressão?"</p>
+    </div>
+
+    <p class="lead-body">
+      Se você se identifica com isso — <strong>continue lendo.</strong>
+    </p>
+  </div>
+</section>
+
+
+<!-- ══════════ DOR ═══════════════════════════════════════════ -->
+<section class="section-pain">
+  <div class="container">
+    <div class="pain-grid">
+
+      <div class="pain-photo-wrap">
+        <img src="../../../10-Marketing/img/Foto1.jpg"
+             alt="Mulher com cansaço financeiro silencioso"
+             style="width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center top;border-radius:24px;display:block;" />
+      </div>
+
+      <div>
+        <p class="section-eyebrow">O que ninguém fala</p>
+        <h2 class="section-title">A maioria das soluções<br>não foi feita <em>para você</em></h2>
+        <p class="section-body">
+          Você tem renda. Tem responsabilidades. Tem vida.
+        </p>
+        <p class="section-body">
+          O seu problema não é que você gasta demais em bobagens.
+        </p>
+        <p class="section-body">
+          É que <strong>o dinheiro entra — e sai — sem estrutura</strong>. Sem visibilidade. Sem controle. Sem paz.
+        </p>
+        <p class="section-body">
+          E isso tem um custo silencioso que vai muito além dos números:
+        </p>
+
+        <ul class="pain-list">
+          <li>O cansaço mental de nunca saber exatamente onde você está</li>
+          <li>A culpa de usar crédito como "respiro" quando você não precisaria</li>
+          <li>A vergonha secreta — porque você ganha bem e mesmo assim sente pressão</li>
+          <li>A sensação de que <em>deveria</em> estar melhor do que está</li>
+          <li>O "alguma coisa não está certa" que te acompanha no fim do dia</li>
+        </ul>
+
+        <div class="pain-conclusion">
+          Isso não é falta de dinheiro.<br>É falta de <em>fluxo.</em>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════ DIAGNÓSTICO ══════════════════════════════════ -->
+<section class="section-diagnosis">
+  <div class="container--narrow">
+    <p class="section-eyebrow">O verdadeiro problema</p>
+    <h2 class="section-title">Por que as soluções que<br>você tentou <em>não funcionaram</em></h2>
+
+    <p class="section-body">Provavelmente você já tentou resolver isso.</p>
+    <p class="section-body">Um app de finanças. Uma planilha no Excel. Um conselho de alguém.</p>
+    <p class="section-body">Talvez tenha durado algumas semanas. Talvez nem isso.</p>
+    <p class="section-body">
+      E a razão é simples: <strong>essas ferramentas foram feitas para controlar a falta — não para otimizar a abundância.</strong>
+    </p>
+    <p class="section-body">Elas não foram feitas para você.</p>
+    <p class="section-body">
+      O que você precisa não é saber onde cortar.<br>
+      É saber <strong>como o dinheiro flui</strong> — de onde vem, para onde vai, onde existe oportunidade — e ter um sistema que faça isso por você, de forma simples, semana após semana.
+    </p>
+    <p class="section-body">
+      Isso é o que nenhum app vai te dar.<br>
+      É o que o <strong>Método Fluxo Inteligente</strong> faz.
+    </p>
+  </div>
+</section>
+
+
+<!-- ══════════ MECANISMO ════════════════════════════════════ -->
+<section class="section-mechanism" id="mecanismo">
+  <svg class="mechanism-flow" viewBox="0 0 1440 600" fill="none" preserveAspectRatio="xMidYMid slice">
+    <path d="M-100,300 C400,50 700,550 1100,200 C1350,0 1450,400 1540,150" stroke="#D4A44C" stroke-width="2" fill="none"/>
+  </svg>
+
+  <div class="container" style="position:relative;">
+    <p class="section-eyebrow">O método</p>
+    <h2 class="section-title" style="max-width:600px;">
+      Diferente de tudo<br>que você já <em>viu</em>
+    </h2>
+    <p class="section-body" style="max-width:560px;">
+      O Método Fluxo Inteligente não é um curso de economia. Não vai te pedir para cortar o café nem para registrar cada centavo. É um sistema de controle financeiro desenvolvido especificamente para mulheres com boa renda — que querem <strong style="color:var(--ambar);">clareza, não restrição.</strong>
+    </p>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <p class="step-number">01</p>
+        <p class="step-title">Diagnóstico do Fluxo Real</p>
+        <p class="step-body">Antes de qualquer decisão, identificamos exatamente como o seu dinheiro se move. Onde está o "vazamento". Onde está a oportunidade. Em menos de 30 minutos você tem uma visão completa que provavelmente nunca teve.</p>
+      </div>
+      <div class="step-card">
+        <p class="step-number">02</p>
+        <p class="step-title">Estrutura Sem Complexidade</p>
+        <p class="step-body">Um sistema simples — não uma planilha com 47 categorias — que permite saber, a qualquer momento, quanto pode gastar, quanto está protegido e quanto está crescendo.</p>
+      </div>
+      <div class="step-card">
+        <p class="step-number">03</p>
+        <p class="step-title">Ritmo de Otimização Contínua</p>
+        <p class="step-body">Você não chega ao fim do mês de surpresa. Tem momentos-chave — semana a semana — onde ajusta, decide e avança com clareza.</p>
+      </div>
+    </div>
+
+    <div class="mechanism-result">
+      <p>O resultado não é só financeiro.<br>É sentir que você voltou a ter <em>controle da sua vida.</em></p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════ PARA QUEM ════════════════════════════════════ -->
+<section class="section-forwho">
+  <div class="container">
+    <div class="forwho-grid">
+      <div>
+        <p class="section-eyebrow">Para quem é</p>
+        <h2 class="section-title">Esse método<br>foi criado <em>para você</em></h2>
+
+        <ul class="check-list">
+          <li>
+            <span class="check-icon">
+              <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#C8603A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            Você tem uma boa renda mas chega ao fim do mês com pressão
+          </li>
+          <li>
+            <span class="check-icon">
+              <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#C8603A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            Já tentou controlar o dinheiro e desistiu — porque era complicado ou não encaixava na sua rotina
+          </li>
+          <li>
+            <span class="check-icon">
+              <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#C8603A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            Usa crédito mais do que gostaria — não por necessidade, mas por falta de estrutura
+          </li>
+          <li>
+            <span class="check-icon">
+              <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#C8603A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            Quer parar de gerenciar as finanças "no limite" e começar a ter margem de verdade
+          </li>
+          <li>
+            <span class="check-icon">
+              <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#C8603A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            Não quer mais uma calculadora. Quer um sistema que funcione para a sua vida real
+          </li>
+        </ul>
+
+        <div class="forwho-close">
+          <p>Se você reconhece essa pessoa — ela é você.</p>
+        </div>
+      </div>
+
+      <div>
+        <img src="../../../10-Marketing/img/Foto2.jpeg"
+             alt="Mulher em momento de serenidade financeira"
+             style="width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center top;border-radius:24px;display:block;" />
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════ ANTES E DEPOIS ═══════════════════════════════ -->
+<section class="section-proof">
+  <div class="container">
+    <p class="section-eyebrow">O que muda</p>
+    <h2 class="section-title" style="max-width:500px;">Quando você<br>tem <em>fluxo</em></h2>
+
+    <div class="proof-cards">
+      <div class="proof-card proof-card-before">
+        <p class="proof-label">Sem o Método</p>
+        <p class="proof-quote">"Verifico o saldo quando tenho medo do que vou ver. Uso o cartão porque não tenho alternativa. Prometo a mim mesma que 'no mês que vem vai ser diferente'."</p>
+      </div>
+      <div class="proof-card proof-card-after">
+        <p class="proof-label">Com o Método</p>
+        <p class="proof-quote">"Sei exatamente quanto posso gastar. Tenho reserva. E pela primeira vez em anos <em>não abro o extrato com ansiedade.</em>"</p>
+      </div>
+    </div>
+
+    <div class="proof-diff">
+      <p>A diferença não é quanto ganham.<br>É o <em>sistema</em> que usam.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════ SOBRE FRAN ════════════════════════════════════ -->
+<section class="section-about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-photo">
+        <img src="../../../10-Marketing/img/Foto04.png" alt="Fran Ortega — Especialista em Finanças" />
+        <div class="about-photo-overlay"></div>
+      </div>
+
+      <div>
+        <p class="section-eyebrow">Quem está por trás do método</p>
+        <h2 class="about-name">Fran <em>Ortega</em></h2>
+        <p class="about-role">Especialista em Finanças Pessoais</p>
+
+        <p class="section-body">
+          <!-- PLACEHOLDER: Inserir biografia real da Fran aqui -->
+          <em style="opacity:0.5;">[Espaço para a história pessoal da Fran — de onde veio, o que viveu, por que criou o método. Deve ser autêntica, próxima, com um momento de virada pessoal que ressoe com o público.]</em>
+        </p>
+
+        <p class="section-body" style="margin-top:20px;">
+          O Método Fluxo Inteligente não nasceu de teoria. Nasceu de experiência real — de entender o que funciona para quem já tem renda, mas ainda não tem controle.
+        </p>
+
+        <div style="margin-top:36px;display:flex;gap:40px;flex-wrap:wrap;">
+          <div>
+            <p data-counter="200" data-suffix="" style="font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--terracota);line-height:1;">+200</p>
+            <p style="font-size:12px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--cacau-l);">Clientes atendidas</p>
+          </div>
+          <div>
+            <p data-counter="5" data-suffix="+" style="font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--terracota);line-height:1;">5+</p>
+            <p style="font-size:12px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--cacau-l);">Anos de experiência</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════ PLANOS ════════════════════════════════════════ -->
+<section class="section-plans" id="planos">
+  <div class="container">
+    <p class="section-eyebrow">Escolha o seu plano</p>
+    <h2 class="section-title" style="max-width:560px;">
+      Recupere o controle.<br><em>Agora.</em>
+    </h2>
+
+    <div class="plans-grid">
+      <!-- Perfil 1 -->
+      <div class="plan-card plan-card--1">
+        <span class="plan-badge">Entrada</span>
+        <p class="plan-name">Aplicação</p>
+        <p class="plan-price">R$&nbsp;47</p>
+        <p class="plan-period">por mês · cancele quando quiser</p>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li>Diagnóstico financeiro pessoal</li>
+          <li>Sistema de controle de fluxo</li>
+          <li>Planner mensal</li>
+          <li>Chatbot financeiro 24h</li>
+          <li>Dashboard e relatórios automáticos</li>
+        </ul>
+        <a class="plan-btn" href="#">Começar com a Aplicação</a>
+      </div>
+
+      <!-- Perfil 2 -->
+      <div class="plan-card plan-card--2">
+        <span class="plan-badge">⭐ Mais escolhido</span>
+        <p class="plan-name">Aplicação +<br>Acompanhamento</p>
+        <p class="plan-price">R$&nbsp;297</p>
+        <p class="plan-period">por mês · resultado mais rápido</p>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li>Tudo do plano Aplicação</li>
+          <li>Sessão mensal de acompanhamento online</li>
+          <li>Revisão do fluxo com orientação personalizada</li>
+          <li>Suporte direto para decisões financeiras</li>
+        </ul>
+        <a class="plan-btn" href="#">Quero o Acompanhamento</a>
+      </div>
+
+      <!-- Perfil 3 -->
+      <div class="plan-card plan-card--3">
+        <span class="plan-badge">Premium</span>
+        <p class="plan-name">Completo<br>com Presencial</p>
+        <p class="plan-price">R$&nbsp;997</p>
+        <p class="plan-period">por mês · transformação acelerada</p>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li>Tudo do plano Acompanhamento</li>
+          <li>Sessão presencial mensal com a Fran</li>
+          <li>Acompanhamento intensivo e personalizado</li>
+          <li>Plano financeiro detalhado e revisão completa</li>
+        </ul>
+        <a class="plan-btn" href="#">Plano Completo</a>
+      </div>
+    </div>
+
+    <!-- Garantia -->
+    <div class="guarantee">
+      <span class="guarantee-icon">🛡️</span>
+      <div class="guarantee-text">
+        <strong>Garantia de 30 dias — sem perguntas</strong>
+        <span>Se você aplicar o método e não sentir diferença, devolvemos o investimento. Todo ele.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════ OBJEÇÕES ══════════════════════════════════════ -->
+<section class="section-faq">
+  <div class="container--narrow">
+    <p class="section-eyebrow">Dúvidas</p>
+    <h2 class="section-title">As perguntas que<br>você provavelmente <em>tem agora</em></h2>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          "Não tenho tempo para isso."
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">
+          <p>O Método foi construído para mulheres com a sua agenda. O diagnóstico leva 30 minutos. O sistema, depois de instalado, exige menos de 15 minutos por semana. Se você não tem isso — o problema é maior do que parece.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          "Já tentei me organizar e não funcionou."
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">
+          <p>O que você tentou antes provavelmente foi feito para outra pessoa, com outro problema. O Método Fluxo Inteligente é específico para o seu perfil — mulheres com boa renda que precisam de controle, não de restrição. Não é mais do mesmo.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          "Não posso gastar dinheiro com isso agora."
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">
+          <p>Essa é a objeção mais comum — e a mais reveladora. Se você sente que não pode investir em um sistema que vai te dar controle financeiro, é exatamente porque ainda não tem esse controle. A decisão de continuar sem sistema tem um custo real — todo mês.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          "E se não funcionar para mim?"
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">
+          <p>Você tem 30 dias de garantia total. Se aplicar o método e não sentir diferença, devolvemos o investimento. Sem perguntas, sem burocracia.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════ URGÊNCIA ══════════════════════════════════════ -->
+<section class="section-urgency">
+  <svg class="urgency-flow" viewBox="0 0 1440 500" fill="none" preserveAspectRatio="xMidYMid slice">
+    <path d="M-100,250 C300,50 600,450 900,200 C1200,-50 1350,350 1540,100" stroke="white" stroke-width="2" fill="none"/>
+  </svg>
+
+  <div class="container--narrow">
+    <h2 class="urgency-title">Quando você<br>toma essa decisão?</h2>
+    <p class="urgency-body">
+      Tem pessoas que chegam a esse ponto depois do divórcio. Depois de uma conta inesperada. Depois de um final de mês particularmente difícil.<br><br>
+      O momento de mudança raramente acontece quando tudo está bem.<br>
+      Acontece quando a dor está ativa — e você reconhece que continuar igual não é opção.<br><br>
+      A questão não é <em>se</em> você vai resolver isso. É <strong>quando.</strong>
+    </p>
+    <a class="btn-urgency" href="#planos">Quero o Método Fluxo Inteligente →</a>
+  </div>
+</section>
+
+
+<!-- ══════════ PS ═════════════════════════════════════════════ -->
+<section class="section-ps">
+  <div class="container--narrow">
+    <p class="ps-text">
+      <strong>P.S.</strong> — O problema financeiro que você sente não é sobre números. É sobre clareza. E clareza tem um custo muito menor do que os meses que já passaram sem ela.
+    </p>
+    <p class="ps-text">
+      <strong>P.P.S.</strong> — Se você chegou até o final dessa página, sabe que isso é para você. A única pergunta é se age hoje ou espera até o próximo fim de mês.
+    </p>
+  </div>
+</section>
+
+
+<!-- ══════════ FOOTER ═════════════════════════════════════════ -->
+<footer>
+  <a class="footer-logo" href="#">
+    <img src="../../../10-Marketing/img/logo.png" alt="Fran Ortega" />
+    <span class="footer-logo-text">Fran Ortega</span>
+  </a>
+  <div class="footer-links">
+    <a href="#">Política de Privacidade</a>
+    <a href="#">Termos de Uso</a>
+    <a href="#">Contato</a>
+  </div>
+  <p class="footer-copy">© 2026 FranOrtega.com.br — Todos os direitos reservados</p>
+</footer>
+
+
+<script>
+  /* ── FAQ ─────────────────────────────────────────────────── */
+  function toggleFaq(el) {
+    const item = el.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  /* ── 1. SCROLL REVEAL ────────────────────────────────────── */
+  const revealTargets = [
+    /* lead */
+    { sel: '.section-lead .lead-intro',      delay: 0 },
+    { sel: '.section-lead .lead-callout',    delay: 1 },
+    { sel: '.section-lead .lead-cta-link',   delay: 2 },
+    /* pain */
+    { sel: '.pain-photo-wrap',               delay: 0 },
+    { sel: '.section-pain .section-eyebrow', delay: 0 },
+    { sel: '.section-pain .section-title',   delay: 1 },
+    { sel: '.section-pain .section-body',    delay: 2 },
+    { sel: '.pain-list',                     delay: 3 },
+    { sel: '.pain-conclusion',               delay: 4 },
+    /* diagnosis */
+    { sel: '.section-diagnosis .section-eyebrow', delay: 0 },
+    { sel: '.section-diagnosis .section-title',   delay: 1 },
+    /* mechanism steps */
+    { sel: '.step-card:nth-child(1)', delay: 0 },
+    { sel: '.step-card:nth-child(2)', delay: 2 },
+    { sel: '.step-card:nth-child(3)', delay: 4 },
+    { sel: '.mechanism-result',       delay: 2 },
+    /* for whom */
+    { sel: '.forwho-grid > div:first-child .section-eyebrow', delay: 0 },
+    { sel: '.forwho-grid > div:first-child .section-title',   delay: 1 },
+    { sel: '.forwho-grid .check-list',  delay: 2 },
+    { sel: '.forwho-close',             delay: 3 },
+    { sel: '.forwho-grid > div:last-child', delay: 1 },
+    /* proof */
+    { sel: '.proof-card-before', delay: 0 },
+    { sel: '.proof-card-after',  delay: 2 },
+    { sel: '.proof-diff',        delay: 3 },
+    /* about */
+    { sel: '.about-photo',       delay: 0 },
+    { sel: '.section-about .about-name',   delay: 1 },
+    { sel: '.section-about .about-role',   delay: 2 },
+    { sel: '.section-about .section-body', delay: 3 },
+    /* plans */
+    { sel: '.section-plans .section-eyebrow', delay: 0 },
+    { sel: '.section-plans .section-title',   delay: 1 },
+    { sel: '.plan-card--1',  delay: 0 },
+    { sel: '.plan-card--2',  delay: 2 },
+    { sel: '.plan-card--3',  delay: 4 },
+    { sel: '.guarantee',     delay: 3 },
+    /* faq */
+    { sel: '.section-faq .section-eyebrow', delay: 0 },
+    { sel: '.section-faq .section-title',   delay: 1 },
+    { sel: '.faq-item:nth-child(1)',  delay: 1 },
+    { sel: '.faq-item:nth-child(2)',  delay: 2 },
+    { sel: '.faq-item:nth-child(3)',  delay: 3 },
+    { sel: '.faq-item:nth-child(4)',  delay: 4 },
+    /* ps */
+    { sel: '.section-ps .ps-text:nth-child(1)', delay: 0 },
+    { sel: '.section-ps .ps-text:nth-child(2)', delay: 2 },
+  ];
+
+  revealTargets.forEach(({ sel, delay }) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    el.setAttribute('data-reveal', '');
+    if (delay) el.setAttribute('data-delay', delay);
+  });
+
+  /* Also reveal all section-body paragraphs in diagnosis */
+  document.querySelectorAll('.section-diagnosis .section-body').forEach((el, i) => {
+    el.setAttribute('data-reveal', '');
+    el.setAttribute('data-delay', Math.min(i + 1, 5));
+  });
+
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+  document.querySelectorAll('[data-reveal]').forEach(el => revealObs.observe(el));
+
+  /* ── 2. SVG FLOW DRAWING ─────────────────────────────────── */
+  function initFlowPaths() {
+    document.querySelectorAll('.hero-flow path, .mechanism-flow path, .urgency-flow path').forEach((path, i) => {
+      try {
+        const len = path.getTotalLength();
+        path.style.strokeDasharray = len;
+        path.style.strokeDashoffset = len;
+        path.style.transition = `stroke-dashoffset ${2.4 + i * 0.5}s cubic-bezier(0.4,0,0.2,1) ${i * 0.35}s`;
+      } catch(e) {
+        path.style.strokeDasharray = 2200;
+        path.style.strokeDashoffset = 2200;
+        path.style.transition = `stroke-dashoffset ${2.4 + i * 0.5}s cubic-bezier(0.4,0,0.2,1) ${i * 0.35}s`;
+      }
+    });
+  }
+
+  initFlowPaths();
+
+  /* Hero SVG — draw immediately on load */
+  window.addEventListener('load', () => {
+    document.querySelectorAll('.hero-flow path').forEach(path => {
+      path.style.strokeDashoffset = 0;
+    });
+  });
+
+  /* Other SVGs — draw on scroll */
+  const svgSections = [
+    document.querySelector('.section-mechanism'),
+    document.querySelector('.section-urgency'),
+  ].filter(Boolean);
+
+  const svgObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('path').forEach(path => {
+          path.style.strokeDashoffset = 0;
+        });
+        svgObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  svgSections.forEach(s => svgObs.observe(s));
+
+  /* Motif SVG in forwho section */
+  const motifSvg = document.querySelector('.motif-svg-wrap');
+  if (motifSvg) {
+    const motifObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('path').forEach((path, i) => {
+            try { const len = path.getTotalLength(); path.style.strokeDasharray = len; path.style.strokeDashoffset = len; } catch(e) {}
+            setTimeout(() => { path.style.transition = `stroke-dashoffset 2s ease ${i * 0.4}s`; path.style.strokeDashoffset = 0; }, 100);
+          });
+          motifObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    motifObs.observe(motifSvg);
+  }
+
+  /* ── 3. COUNTERS ─────────────────────────────────────────── */
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function animateCounter(el) {
+    const target = parseInt(el.dataset.counter, 10);
+    const suffix = el.dataset.suffix || '';
+    const duration = 1600;
+    const start = performance.now();
+
+    function tick(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const value = Math.round(easeOutCubic(progress) * target);
+      el.textContent = '+' + value + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+      else el.textContent = '+' + target + suffix;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animateCounter(entry.target);
+        counterObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.6 });
+
+  document.querySelectorAll('[data-counter]').forEach(el => counterObs.observe(el));
+</script>
+
+</body>
+</html>
